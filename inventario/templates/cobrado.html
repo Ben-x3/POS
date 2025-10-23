@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Comprobante de Venta</title>
+  <style>
+    /* === CONFIGURACIÓN DE IMPRESIÓN === */
+    @page {
+      size: 80mm auto; /* cambia a 58mm si tu impresora es más angosta */
+      margin: 0;       /* sin márgenes */
+    }
+    body {
+      font-family: monospace;
+      width: 80mm;
+      margin: 0;
+      padding: 4mm;
+      font-size: 12px;
+    }
+    h2, p {
+      text-align: center;
+      margin: 2px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    td {
+      padding: 2px 0;
+    }
+    .total {
+      border-top: 1px dashed #000;
+      margin-top: 5px;
+      padding-top: 5px;
+      text-align: right;
+      font-weight: bold;
+    }
+    .footer {
+      text-align: center;
+      font-size: 10px;
+      margin-top: 5px;
+    }
+    @media print {
+      button { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <h2>ALMACÉN LA ESQUINA</h2>
+  <p>Comprobante de venta</p>
+  <p>{{ venta.fecha|date:"d/m/Y H:i" }}</p>
+
+  <table>
+    {% for item in venta.items.all %}
+    <tr>
+      <td>{{ item.producto.nombre }}</td>
+      <td style="text-align:right;">{{ item.cantidad }} x {{ item.precio_unitario }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <p class="total">TOTAL: ${{ venta.total|floatformat:0 }}</p>
+
+  <div class="footer">
+    ¡Gracias por su compra!<br>
+    {{ venta.metodo_pago|capfirst }}
+  </div>
+
+  <button onclick="window.print()">Imprimir</button>
+</body>
+</html>
+

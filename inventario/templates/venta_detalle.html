@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <title>Detalle de venta #{{ venta.id }}</title>
+  <style>
+    body{font-family:Segoe UI,Arial,sans-serif;margin:20px;background:#f3f6fa}
+    h1{margin:0 0 12px}
+    table{border-collapse:collapse;width:100%;background:white}
+    th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+    th{background:#e3f2fd}
+    .right{text-align:right}
+  </style>
+</head>
+<body>
+  <h1>Detalle de venta #{{ venta.id }}</h1>
+  <p>Fecha: {{ venta.fecha|date:"d/m/Y H:i" }}</p>
+  <p>Método de pago: {{ venta.metodo_pago|capfirst }}</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th class="right">Cantidad</th>
+        <th class="right">Precio</th>
+        <th class="right">Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+        <tr>
+          <td>{{ it.producto.nombre }}</td>
+          <td class="right">{{ it.cantidad }}</td>
+          <td class="right">${{ it.precio_unitario|floatformat:0 }}</td>
+          <td class="right">${{ it.subtotal|floatformat:0 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">Sin ítems.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p style="text-align:right"><b>Total:</b> ${{ total|floatformat:0 }}</p>
+
+  <p><a href="{% url 'ventas_listado' %}">Volver al historial</a></p>
+</body>
+</html>

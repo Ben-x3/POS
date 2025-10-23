@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <title>POS - Venta rápida</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0; background: #f3f6fa; color: #222;
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    }
+    header { background: #1976d2; color: #fff; width: 100%; padding: 15px 0; text-align: center;
+             box-shadow: 0 2px 5px rgba(0,0,0,.1); }
+    header h1 { margin: 0; font-size: 26px; }
+    main { width: 90%; max-width: 950px; background: #fff; margin-top: 20px; border-radius: 10px;
+           box-shadow: 0 2px 6px rgba(0,0,0,.1); padding: 25px; }
+    form.inline { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+    input[type=text] { flex: 1; padding: 10px; font-size: 18px; border: 2px solid #cfd8dc; border-radius: 6px; }
+    input[type=text]:focus { outline: none; border-color: #1976d2; }
+    button { padding: 10px 16px; font-size: 16px; cursor: pointer; border: none; border-radius: 6px; background: #1976d2; color: #fff; }
+    button:hover { background: #125ca1; }
+    button:active { background: #0e4c8a; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; border-radius: 6px; overflow: hidden; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #e3f2fd; border-bottom: 2px solid #bbdefb; }
+    tbody tr:nth-child(even) { background: #f7f9fc; }
+    tbody tr:hover { background: #eef4ff; }
+    .right { text-align: right; }
+    .total { font-size: 24px; font-weight: 700; text-align: right; margin-top: 15px; color: #0d47a1; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 20px; justify-content: flex-end; }
+    select { padding: 8px; font-size: 15px; border-radius: 5px; border: 1px solid #b0bec5; }
+    a { text-decoration: none; color: #1976d2; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <header><h1>Sistema de Ventas - POS Local</h1></header>
+
+  <main>
+    <h2>Venta rápida</h2>
+
+    {% if alertas %}
+      <div style="background:#fff3cd;border:1px solid #ffeeba;padding:10px 14px;border-radius:6px;color:#856404;margin-bottom:15px;">
+        <strong>Advertencia:</strong>
+        <ul style="margin:6px 0 0 20px;">
+          {% for alerta in alertas %}<li>{{ alerta }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div id="offlineBanner" style="display:none;background:#fdecea;border:1px solid #f5c2c7;color:#b02a37;padding:8px 12px;border-radius:6px;margin-bottom:12px;">
+      Sin conexión. El sistema sigue funcionando localmente.
+    </div>
+
+    <form class="inline" method="post" action="{% url 'agregar_item' %}">
+      {% csrf_token %}
+      <input type="text" name="codigo" placeholder="Escribe o escanea el código..." autofocus />
+      <button type="submit">Agregar</button>
+      <a href="{% url 'buscar_productos' %}">Buscar por nombre</a>
+      <a href="{% url 'ventas_listado' %}">Historial</a>
+      <a href="{% url 'cierre_caja' %}">Cierre diario</a>
+    </form>
+{% if buscados %}
+  <div style="background:#eef4ff;border:1px solid #cfe0ff;padding:10px;border-radius:6px;margin:10px 0;">
+    <div><b>Resultados para:</b> "{{ qbusca }}"</div>
+    <table style="width:100%;margin-top:6px;border-collapse:collapse;background:white">
+      <thead>
+        <tr style="background:#f1f6ff">
+          <th style="padding:6px">Código</th>
+          <th style="padding:6px">Producto</th>
+          <th style="padding:6px" class="right">Precio</th>
+          <th style="padding:6px" class="right">Stock</th>
+          <th style="padding:6px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in buscados %}
+          <tr style="border-bottom:1px solid #eee">
+            <td style="padding:6px">{{ p.codigo }}</td>
+            <td style="padding:6px">{{ p.nombre }}</td>
+            <td style="padding:6px" class="right">${{ p.precio|floatformat:0 }}</td>
+            <td style="padding:6px" class="right">{{ p.stock }}</td>
+            <td style="padding:6px">
+              <form method="post" action="{% url 'agregar_item' %}">
+                {% csrf_token %}
+                <input type="hidden" name="pid" value="{{ p.id }}"/>
+                <button type="submit">Agregar</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Producto</th>
+          <th class="right">Cant</th>
+          <th class="right">Precio</th>
+          <th class="right">Subtotal</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in carrito %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ it.nombre }}</td>
+          <td class="right">{{ it.cantidad }}</td>
+          <td class="right">${{ it.precio|floatformat:0 }}</td>
+          <td class="right">${{ it.subtotal|floatformat:0 }}</td>
+          <td><a href="{% url 'quitar_item' forloop.counter0 %}">Quitar</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="right">No hay productos agregados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="total">TOTAL: ${{ total|floatformat:0 }}</div>
+
+    <form id="form-cobrar" method="post" action="{% url 'cobrar' %}"
+          data-total="{{ total }}" data-items="{{ carrito|length }}">
+      {% csrf_token %}
+      <div class="actions">
+        <label>Método de pago:
+          <select name="metodo">
+            {% for val,txt in metodos %}<option value="{{ val }}">{{ txt }}</option>{% endfor %}
+          </select>
+        </label>
+        <button type="submit">Cobrar</button>
+      </div>
+    </form>
+  </main>
+
+  <audio id="beep-ok" preload="auto">
+    <source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=" type="audio/wav">
+  </audio>
+
+  <script>
+  // foco y autosubmit por largo 13
+  const input = document.querySelector('input[name="codigo"]');
+  const formAdd = input?.closest('form');
+  window.addEventListener('load', () => input?.focus());
+  document.addEventListener('click', (e) => {
+    const tag = e.target.tagName.toLowerCase();
+    if (!['input','button','select','a','option'].includes(tag)) input?.focus();
+  });
+  input?.addEventListener('input', () => {
+    const val = input.value.trim();
+    if (val.length === 13) formAdd.submit();
+  });
+
+  // confirmación antes de cobrar (robusto)
+  (function(){
+    const form = document.getElementById('form-cobrar');
+    if (!form) return;
+    let submitted = false;
+
+    function getSafeTotal() {
+      const raw = (form.dataset.total ?? '').toString().trim();
+      let t = Number(raw);
+      if (!isNaN(t) && isFinite(t)) return t;
+      const totalEl = document.querySelector('.total');
+      if (totalEl) {
+        const onlyDigits = (totalEl.textContent || '').replace(/[^\d]/g, '');
+        const n = parseInt(onlyDigits, 10);
+        if (!isNaN(n)) return n;
+      }
+      return 0;
+    }
+    function getSafeItems() {
+      const raw = (form.dataset.items ?? '').toString().trim();
+      let n = Number(raw);
+      if (!isNaN(n) && isFinite(n)) return n;
+      const rows = document.querySelectorAll('tbody tr');
+      return rows ? rows.length : 0;
+    }
+
+    form.addEventListener('submit', function(e){
+      if (submitted) { e.preventDefault(); return; }
+      const total  = getSafeTotal();
+      const items  = getSafeItems();
+      const metodo = (form.querySelector('select[name="metodo"]')?.value || '').toUpperCase();
+      const totalFmt = total.toLocaleString('es-CL');
+      const ok = confirm(
+`¿Confirmar cobro?
+-------------------------
+Ítems:  ${items}
+Total:  $${totalFmt}
+Medio:  ${metodo}
+`);
+      if (!ok) { e.preventDefault(); return; }
+      submitted = true;
+    });
+  })();
+
+  // indicador sin conexión
+  function updateOnline() {
+    const b = document.getElementById('offlineBanner');
+    if (b) b.style.display = navigator.onLine ? 'none' : 'block';
+  }
+  window.addEventListener('load', updateOnline);
+  window.addEventListener('online', updateOnline);
+  window.addEventListener('offline', updateOnline);
+
+  // beep y animación si se agregó producto
+  (function(){
+    const mustBeep = {{ beep|yesno:"true,false" }};
+    if (mustBeep) {
+      const audio = document.getElementById('beep-ok');
+      audio && audio.play && audio.play().catch(()=>{});
+      const t = document.querySelector('.total');
+      if (t) { t.style.transition = 'transform .15s'; t.style.transform = 'scale(1.05)'; setTimeout(()=> t.style.transform = 'scale(1)', 180); }
+    }
+  })();
+  </script>
+</body>
+</html>

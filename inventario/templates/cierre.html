@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <title>Cierre de caja</title>
+  <style>
+    body{font-family:Segoe UI,Arial,sans-serif;margin:20px;background:#f3f6fa}
+    h1{margin:0 0 12px}
+    input,button{padding:8px}
+    .card{background:white;padding:12px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+    table{border-collapse:collapse;width:100%;background:white}
+    th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+    th{background:#e3f2fd}
+    .right{text-align:right}
+  </style>
+</head>
+<body>
+  <h1>Cierre de caja</h1>
+
+  <form method="get" action="">
+    <label>Fecha</label>
+    <input type="date" name="fecha" value="{{ fecha }}">
+    <button type="submit">Ver</button>
+    <a href="{% url 'venta_rapida' %}">Volver a vender</a>
+  </form>
+
+  <div class="card">
+    <h3>Resumen</h3>
+    <p><b>Total del día:</b> ${{ total_general|floatformat:0 }}</p>
+    <ul>
+      {% for r in por_metodo %}
+        <li>{{ r.metodo_pago|capfirst }} — ${{ r.monto|floatformat:0 }} ({{ r.n }} ventas)</li>
+      {% empty %}
+        <li>Sin ventas ese día.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Hora</th><th>Método</th><th class="right">Total</th><th>ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in ventas %}
+        <tr>
+          <td>{{ v.fecha|date:"H:i" }}</td>
+          <td>{{ v.metodo_pago|capfirst }}</td>
+          <td class="right">${{ v.total|floatformat:0 }}</td>
+          <td>{{ v.id }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">Sin ventas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

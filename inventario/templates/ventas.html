@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <title>Historial de ventas</title>
+  <style>
+    body{font-family:Segoe UI,Arial,sans-serif;margin:20px;background:#f3f6fa}
+    h1{margin:0 0 12px}
+    form.filters{display:flex;gap:10px;align-items:end;margin-bottom:12px}
+    input,select,button{padding:8px;font-size:14px}
+    table{border-collapse:collapse;width:100%;background:white}
+    th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+    th{background:#e3f2fd}
+    .right{text-align:right}
+    .card{background:white;padding:12px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  </style>
+</head>
+<body>
+  <h1>Historial de ventas</h1>
+
+  <form class="filters" method="get" action="">
+    <div>
+      <label>Desde</label><br>
+      <input type="date" name="desde" value="{{ desde }}">
+    </div>
+    <div>
+      <label>Hasta</label><br>
+      <input type="date" name="hasta" value="{{ hasta }}">
+    </div>
+    <div>
+      <label>Método</label><br>
+      <select name="metodo">
+        {% for val,txt in metodos %}
+          <option value="{{val}}" {% if metodo == val %}selected{% endif %}>{{txt}}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <button type="submit">Filtrar</button>
+      <a href="{% url 'venta_rapida' %}">Volver a vender</a>
+    </div>
+  </form>
+
+  <div class="card">
+    <b>Total filtrado:</b> ${{ total_general|floatformat:0 }}
+    <ul>
+      {% for r in por_metodo %}
+        <li>{{ r.metodo_pago|capfirst }} — ${{ r.monto|floatformat:0 }} ({{ r.n }} ventas)</li>
+      {% empty %}
+        <li>Sin ventas en el rango.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <table>
+<thead>
+  <tr>
+    <th>Fecha</th>
+    <th>Método</th>
+    <th class="right">Total</th>
+    <th>ID</th>
+    <th></th>
+  </tr>
+</thead>
+<tbody>
+  {% for v in ventas %}
+    <tr>
+      <td>{{ v.fecha|date:"d/m/Y H:i" }}</td>
+      <td>{{ v.metodo_pago|capfirst }}</td>
+      <td class="right">${{ v.total|floatformat:0 }}</td>
+      <td>{{ v.id }}</td>
+      <td><a href="{% url 'venta_detalle' v.id %}">Ver</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5">No hay ventas en este filtro.</td></tr>
+  {% endfor %}
+</tbody>
+
+  </table>
+</body>
+</html>
+
